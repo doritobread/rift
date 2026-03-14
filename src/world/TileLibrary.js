@@ -35,28 +35,27 @@ function perimeterWall(r, c, rows, cols) {
   return r === 0 || r === rows - 1 || c === 0 || c === cols - 1;
 }
 
-// Open corridor in north wall (col 3-4 of 8-wide room)
+// Open corridor in north/south wall — 4 tiles wide (cols 2-5 of 8-wide room)
+// Center at col 4 (= 4 * TILE_SIZE = 256px), aligns with room center.
 function openNorth(r, c, rows, cols) {
-  if (r === 0 && (c === 3 || c === 4)) return false;
+  if (r === 0 && c >= 2 && c <= 5) return false;
   return perimeterWall(r, c, rows, cols);
 }
 function openSouth(r, c, rows, cols) {
-  if (r === rows - 1 && (c === 3 || c === 4)) return false;
+  if (r === rows - 1 && c >= 2 && c <= 5) return false;
   return perimeterWall(r, c, rows, cols);
 }
 function openEast(r, c, rows, cols) {
-  if (c === cols - 1 && (r === 3 || r === 4)) return false;
+  if (c === cols - 1 && r >= 2 && r <= 5) return false;
   return perimeterWall(r, c, rows, cols);
 }
 function openWest(r, c, rows, cols) {
-  if (c === 0 && (r === 3 || r === 4)) return false;
+  if (c === 0 && r >= 2 && r <= 5) return false;
   return perimeterWall(r, c, rows, cols);
 }
 
-// Connection point helpers — pixel offset FROM room origin to the exit tile center
-// For a room origin at (rx, ry) world pixels, the north exit center is at:
-//   (rx + 3.5 * TILE_SIZE, ry)
-const CORRIDOR_CENTER = 3.5; // tile index 3 and 4 = corridor, center is 3.5
+// Corridor center: cols 2-5 of an 8-wide room → center at col 4 (256px from origin)
+const CORRIDOR_CENTER = 4.0;
 
 export const TILE_TEMPLATES = {
   spawn: {
@@ -81,8 +80,8 @@ export const TILE_TEMPLATES = {
       { dir: 'south', tileX: CORRIDOR_CENTER, tileY: 10 },
     ],
     grid: makeGrid(10, 8, (r, c, rows, cols) => {
-      if (r === 0 && (c === 3 || c === 4)) return false;
-      if (r === rows - 1 && (c === 3 || c === 4)) return false;
+      if (r === 0 && c >= 2 && c <= 5) return false;
+      if (r === rows - 1 && c >= 2 && c <= 5) return false;
       return perimeterWall(r, c, rows, cols);
     }),
     mobSlots: 5,
@@ -95,12 +94,12 @@ export const TILE_TEMPLATES = {
     cols: 10,
     rows: 10,
     connections: [
-      { dir: 'north', tileX: 4.5, tileY: 0 },
-      { dir: 'south', tileX: 4.5, tileY: 10 },
+      { dir: 'north', tileX: 5.0, tileY: 0 },
+      { dir: 'south', tileX: 5.0, tileY: 10 },
     ],
     grid: makeGrid(10, 10, (r, c, rows, cols) => {
-      if (r === 0 && (c >= 4 && c <= 5)) return false;
-      if (r === rows - 1 && (c >= 4 && c <= 5)) return false;
+      if (r === 0 && c >= 3 && c <= 6) return false;
+      if (r === rows - 1 && c >= 3 && c <= 6) return false;
       return perimeterWall(r, c, rows, cols);
     }),
     mobSlots: 8,
@@ -115,12 +114,12 @@ export const TILE_TEMPLATES = {
     connections: [
       { dir: 'north', tileX: CORRIDOR_CENTER, tileY: 0 },
       { dir: 'south', tileX: CORRIDOR_CENTER, tileY: 10 },
-      { dir: 'east',  tileX: 8,              tileY: 4.5 },
+      { dir: 'east',  tileX: 8,              tileY: 5.0 },
     ],
     grid: makeGrid(10, 8, (r, c, rows, cols) => {
-      if (r === 0 && (c === 3 || c === 4)) return false;
-      if (r === rows - 1 && (c === 3 || c === 4)) return false;
-      if (c === cols - 1 && (r === 3 || r === 4 || r === 5 || r === 6)) return false;
+      if (r === 0 && c >= 2 && c <= 5) return false;
+      if (r === rows - 1 && c >= 2 && c <= 5) return false;
+      if (c === cols - 1 && r >= 3 && r <= 6) return false;
       return perimeterWall(r, c, rows, cols);
     }),
     mobSlots: 6,
@@ -135,12 +134,12 @@ export const TILE_TEMPLATES = {
     connections: [
       { dir: 'north', tileX: CORRIDOR_CENTER, tileY: 0 },
       { dir: 'south', tileX: CORRIDOR_CENTER, tileY: 10 },
-      { dir: 'west',  tileX: 0,              tileY: 4.5 },
+      { dir: 'west',  tileX: 0,              tileY: 5.0 },
     ],
     grid: makeGrid(10, 8, (r, c, rows, cols) => {
-      if (r === 0 && (c === 3 || c === 4)) return false;
-      if (r === rows - 1 && (c === 3 || c === 4)) return false;
-      if (c === 0 && (r === 3 || r === 4 || r === 5 || r === 6)) return false;
+      if (r === 0 && c >= 2 && c <= 5) return false;
+      if (r === rows - 1 && c >= 2 && c <= 5) return false;
+      if (c === 0 && r >= 3 && r <= 6) return false;
       return perimeterWall(r, c, rows, cols);
     }),
     mobSlots: 6,
@@ -153,10 +152,10 @@ export const TILE_TEMPLATES = {
     cols: 8,
     rows: 8,
     connections: [
-      { dir: 'west', tileX: 0, tileY: 3.5 },
+      { dir: 'west', tileX: 0, tileY: 4.0 },
     ],
     grid: makeGrid(8, 8, (r, c, rows, cols) => {
-      if (c === 0 && (r === 3 || r === 4)) return false;
+      if (c === 0 && r >= 2 && r <= 5) return false;
       return perimeterWall(r, c, rows, cols);
     }),
     mobSlots: 6,
@@ -169,10 +168,10 @@ export const TILE_TEMPLATES = {
     cols: 8,
     rows: 8,
     connections: [
-      { dir: 'east', tileX: 8, tileY: 3.5 },
+      { dir: 'east', tileX: 8, tileY: 4.0 },
     ],
     grid: makeGrid(8, 8, (r, c, rows, cols) => {
-      if (c === cols - 1 && (r === 3 || r === 4)) return false;
+      if (c === cols - 1 && r >= 2 && r <= 5) return false;
       return perimeterWall(r, c, rows, cols);
     }),
     mobSlots: 6,
@@ -185,12 +184,15 @@ export const TILE_TEMPLATES = {
     cols: 14,
     rows: 12,
     connections: [
-      { dir: 'north', tileX: 6.5, tileY: 0 },
-      { dir: 'south', tileX: 6.5, tileY: 12 },
+      // North entry aligns with spine CORRIDOR_CENTER (col 4 of an 8-wide spine room = world x 256)
+      // This room is 14 tiles wide; place north opening at cols 2-5 from the room's left,
+      // so the north connection tileX = 4.0 matches the spine exit.
+      { dir: 'north', tileX: CORRIDOR_CENTER, tileY: 0 },
+      { dir: 'south', tileX: CORRIDOR_CENTER, tileY: 12 },
     ],
     grid: makeGrid(12, 14, (r, c, rows, cols) => {
-      if (r === 0 && (c === 6 || c === 7)) return false;
-      if (r === rows - 1 && (c === 6 || c === 7)) return false;
+      if (r === 0 && c >= 2 && c <= 5) return false;
+      if (r === rows - 1 && c >= 2 && c <= 5) return false;
       return perimeterWall(r, c, rows, cols);
     }),
     mobSlots: 0,
@@ -203,10 +205,10 @@ export const TILE_TEMPLATES = {
     cols: 16,
     rows: 14,
     connections: [
-      { dir: 'north', tileX: 7.5, tileY: 0 },
+      { dir: 'north', tileX: CORRIDOR_CENTER, tileY: 0 },
     ],
     grid: makeGrid(14, 16, (r, c, rows, cols) => {
-      if (r === 0 && (c === 7 || c === 8)) return false;
+      if (r === 0 && c >= 2 && c <= 5) return false;
       return perimeterWall(r, c, rows, cols);
     }),
     mobSlots: 0,

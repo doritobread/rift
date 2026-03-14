@@ -18,24 +18,34 @@ export default class Camera {
   }
 
   setBounds(minX, minY, maxX, maxY) {
-    this._minX = minX + CANVAS_WIDTH / 2;
-    this._minY = minY + CANVAS_HEIGHT / 2;
-    this._maxX = maxX - CANVAS_WIDTH / 2;
-    this._maxY = maxY - CANVAS_HEIGHT / 2;
+    // Only clamp an axis when the map is larger than the viewport in that dimension.
+    // If the map is smaller, the camera follows freely (no clamping) — prevents
+    // the inverted-bounds lock where _minX > _maxX causes the camera to snap to a corner.
+    const halfW = CANVAS_WIDTH / 2;
+    const halfH = CANVAS_HEIGHT / 2;
+
+    const cMinX = minX + halfW;
+    const cMaxX = maxX - halfW;
+    this._minX = cMinX < cMaxX ? cMinX : null;
+    this._maxX = cMinX < cMaxX ? cMaxX : null;
+
+    const cMinY = minY + halfH;
+    const cMaxY = maxY - halfH;
+    this._minY = cMinY < cMaxY ? cMinY : null;
+    this._maxY = cMinY < cMaxY ? cMaxY : null;
   }
 
   clearBounds() {
     this._minX = null;
+    this._minY = null;
   }
 
   update(dt) {
     this.x += (this._targetX - this.x) * CAMERA_LERP;
     this.y += (this._targetY - this.y) * CAMERA_LERP;
 
-    if (this._minX !== null) {
-      this.x = Math.max(this._minX, Math.min(this._maxX, this.x));
-      this.y = Math.max(this._minY, Math.min(this._maxY, this.y));
-    }
+    if (this._minX !== null) this.x = Math.max(this._minX, Math.min(this._maxX, this.x));
+    if (this._minY !== null) this.y = Math.max(this._minY, Math.min(this._maxY, this.y));
   }
 
   // Convert world coords to screen coords

@@ -180,24 +180,12 @@ export default class Player extends Entity {
   }
 
   _isWalkable(x, y, rooms) {
-    // Check a small cross of points around the player radius
-    const offsets = [
-      [0, 0],
-      [this.radius - 2, 0], [-this.radius + 2, 0],
-      [0, this.radius - 2], [0, -this.radius + 2],
-    ];
-    for (const [ox, oy] of offsets) {
-      const px = x + ox, py = y + oy;
-      let inAnyRoom = false;
-      for (const room of rooms) {
-        if (room.contains(px, py) && room.isWalkable(px, py)) {
-          inAnyRoom = true;
-          break;
-        }
-      }
-      if (!inAnyRoom) return false;
+    // Center-point collision. Corridors are narrow enough that a multi-point
+    // check was blocking passage when the player drifted laterally in a room.
+    for (const room of rooms) {
+      if (room.contains(x, y) && room.isWalkable(x, y)) return true;
     }
-    return true;
+    return false;
   }
 
   onKill() {
