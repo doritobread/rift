@@ -20,7 +20,7 @@ import { TILE_SIZE } from '../constants.js';
  */
 export function generateMap(seed, spineLength = 7) {
   // Seeded RNG
-  const rng = new window.seedrandom(seed);
+  const rng = new Math.seedrandom(seed);
 
   function rand() { return rng(); }
   function randInt(min, max) { return Math.floor(rand() * (max - min + 1)) + min; }

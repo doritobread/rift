@@ -431,7 +431,7 @@ export default class RunScene {
     }
 
     // Player
-    if (!this._player.dead) {
+    if (this._player && !this._player.dead) {
       this._player.draw(ctx, this._camera);
     }
 
